@@ -138,7 +138,7 @@
     <form id="unlock"><input id="email" type="email" autocomplete="username" placeholder="Admin email" aria-label="Admin email" required><input id="pass" type="password" autocomplete="current-password" placeholder="Enter your password" aria-label="Dashboard password" required><button class="signin-button" type="submit">Sign in</button></form>
     <button class="forgot-link" id="forgotLogin" type="button">Forgot my sign-in</button>
     <p class="brand-foot">MAYUU CONTROL CENTRE · COMMAND CENTRE</p>
-    <p class="note">Visual sign-in only — server-side authentication is not configured yet.</p>
+    <p class="note">Secure sign-in · MAYUU LABS authentication service</p>
   </div>
 </div>
 </section>
@@ -150,6 +150,7 @@
 <section id="activity" class="page"><div class="card"><h3>Audit activity</h3><p class="statfoot">Administrative actions will be recorded by the backend, including actor, repository, timestamp and result.</p></div></section>
 <section id="settings" class="page"><div class="card"><h3>Security & connection</h3><p>GitHub identity: <b>mayuu-p</b></p><p class="statfoot">Production setup requires a GitHub App, server-side token storage, OAuth callback, session cookies and a backend audit log.</p><div class="callout">Never paste a GitHub Personal Access Token into this page. Never store credentials in frontend JavaScript or GitHub Pages.</div><button class="ghost" id="locknow">Lock this screen</button></div></section>
 <div class="footer">MAYUU CONTROL CENTRE · UI STARTER · Keep credentials server-side.</div></main></div><div id="toast" class="toast hidden"></div>
+<script src="./api-config.js"></script>
 <script>
 const $=s=>document.querySelector(s);let repositories=[];
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.remove('hidden');setTimeout(()=>el.classList.add('hidden'),2600)}
