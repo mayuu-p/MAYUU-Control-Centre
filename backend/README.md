@@ -45,9 +45,9 @@ For state-changing browser requests, first call the CSRF endpoint, then send its
 
 ## Deployment
 
-Create a Railway service from this repository with root directory `/backend`. Set `DATABASE_URL`, `NODE_ENV=production`, `ALLOWED_ORIGINS`, and `PGSSL` as appropriate for the provider's PostgreSQL endpoint. Run `npm run migrate` once as a release/pre-deploy command before starting the service. Health check: `/health`.
+Create a Railway service from this repository with root directory `/backend`. Set `DATABASE_URL`, `NODE_ENV=production`, `ALLOWED_ORIGINS`, and `PGSSL` as appropriate for the provider's PostgreSQL endpoint. In the repository root, set `window.MAYUU_API_BASE_URL` in `api-config.js` to the deployed HTTPS API origin. The `prestart` script runs the additive migration automatically before the service starts. Health check: `/health`.
 
-Use a dedicated database login with only required privileges for production; do not expose a superuser credential. This initial release uses the existing database owner connection only if you deliberately configure it. The in-memory login limiter is per instance; use a shared store such as Redis before horizontally scaling.
+The current database has RLS enabled on its existing tables but no policies, and the existing table owner is the role shown in the database inspection. For this first integration, the API connection must use the existing table-owner role (not a superuser) so those existing RLS settings do not silently block queries. Keep that credential only in Railway Variables. Before switching to a separate restricted DB role, design and test explicit RLS policies for every required table. The in-memory login limiter is per instance; use a shared store such as Redis before horizontally scaling.
 
 ## Security notes
 
