@@ -6,7 +6,7 @@ const email = process.env.BOOTSTRAP_ADMIN_EMAIL?.trim().toLowerCase();
 const fullName = process.env.BOOTSTRAP_ADMIN_NAME?.trim();
 const password = process.env.BOOTSTRAP_ADMIN_PASSWORD;
 
-if (!email || !fullName || !password || password.length < 14) {
+if (!email || !fullName || !password || password.length < 14 || Buffer.byteLength(password, "utf8") > 72) {
   console.error("Set BOOTSTRAP_ADMIN_EMAIL, BOOTSTRAP_ADMIN_NAME and BOOTSTRAP_ADMIN_PASSWORD (at least 14 characters).");
   process.exit(1);
 }
