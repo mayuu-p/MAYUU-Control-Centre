@@ -5,6 +5,7 @@
   "type": "module",
   "engines": { "node": ">=26 <27" },
   "scripts": {
+    "prestart": "npm run migrate",
     "start": "node src/server.js",
     "migrate": "node scripts/migrate.js",
     "bootstrap-admin": "node scripts/bootstrap-admin.js"
