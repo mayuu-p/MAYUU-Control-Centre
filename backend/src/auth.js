@@ -6,7 +6,18 @@ const CSRF_COOKIE = "mayuu_csrf";
 const ttlHours = Math.min(Math.max(Number(process.env.SESSION_TTL_HOURS || 12), 1), 24 * 7);
 
 export async function issueCsrf(req, res) {
-  const token = randomToken();
+  let token = req.cookies[CSRF_COOKIE];
+  const sessionToken = req.cookies[SESSION_COOKIE];
+  if (token && sessionToken) {
+    const active = await query(
+      "SELECT 1 FROM public.auth_sessions WHERE token_hash = $1 AND csrf_hash = $2 AND revoked_at IS NULL AND expires_at > now()",
+      [sha256(sessionToken), sha256(token)]
+    );
+    if (!active.rowCount) token = null;
+  } else {
+    token = null;
+  }
+  if (!token) token = randomToken();
   res.cookie(CSRF_COOKIE, token, csrfCookieOptions(30 * 60 * 1000));
   res.set("Cache-Control", "no-store");
   res.json({ csrfToken: token });
