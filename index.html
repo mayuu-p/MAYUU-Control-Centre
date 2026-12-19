@@ -135,7 +135,7 @@
     <div class="avatar" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="29" r="17"/><path d="M12 79c0-17 14-29 31-29h14c17 0 31 12 31 29 0 8-7 13-15 13H27c-8 0-15-5-15-13z"/></svg></div>
     <h1>Mayuu Control Centre</h1>
     <p class="welcome">Welcome back · Administrator</p>
-    <form id="unlock"><input id="pass" type="password" autocomplete="current-password" placeholder="Enter your password" aria-label="Dashboard password" required><button class="signin-button" type="submit">Sign in</button></form>
+    <form id="unlock"><input id="email" type="email" autocomplete="username" placeholder="Admin email" aria-label="Admin email" required><input id="pass" type="password" autocomplete="current-password" placeholder="Enter your password" aria-label="Dashboard password" required><button class="signin-button" type="submit">Sign in</button></form>
     <button class="forgot-link" id="forgotLogin" type="button">Forgot my sign-in</button>
     <p class="brand-foot">MAYUU CONTROL CENTRE · COMMAND CENTRE</p>
     <p class="note">Visual sign-in only — server-side authentication is not configured yet.</p>
@@ -153,7 +153,9 @@
 <script>
 const $=s=>document.querySelector(s);let repositories=[];
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.remove('hidden');setTimeout(()=>el.classList.add('hidden'),2600)}
-function unlock(){if(!$('#pass').value.trim()){toast('Enter your dashboard password');return}sessionStorage.setItem('mayuu-ui-unlocked','1');$('#lock').classList.add('hidden');$('#app').classList.remove('hidden');$('#pass').value=''}
+const API_BASE=(window.MAYUU_API_BASE_URL||'').replace(/\/$/,'');
+async function csrf(){const r=await fetch(API_BASE+'/api/auth/csrf',{credentials:'include'});if(!r.ok)throw Error('Secure API unavailable');const d=await r.json();return d.csrfToken}
+async function unlock(){if(!API_BASE){toast('Secure authentication API is not configured');return}const email=$('#email').value.trim(),password=$('#pass').value;if(!email||!password){toast('Enter your admin email and password');return}try{const token=await csrf();const r=await fetch(API_BASE+'/api/auth/login',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json','X-CSRF-Token':token},body:JSON.stringify({email,password})});const d=await r.json();if(!r.ok)throw Error(d.error||'Sign-in failed');$('#lock').classList.add('hidden');$('#app').classList.remove('hidden');$('.welcome').textContent='Welcome back · '+d.user.role;$('#heading').textContent='Good to see you, '+d.user.fullName+'.';$('#pass').value='';toast('Secure sign-in successful')}catch(err){toast(err.message||'Unable to sign in')}}
 $('#unlock').addEventListener('submit',e=>{e.preventDefault();unlock()});
 function updateLockClock(){const now=new Date();$('#lockClock').textContent=now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',hour12:false});$('#lockDate').textContent=now.toLocaleDateString([], {weekday:'long',day:'numeric',month:'long'});}
 updateLockClock();setInterval(updateLockClock,15000);
@@ -172,8 +174,9 @@ signLayer.addEventListener('pointerdown',beginSwipe);signLayer.addEventListener(
 
 $('#forgotLogin').addEventListener('click',()=>toast('Password recovery will be available after secure sign-in is configured.'));
 
-if(sessionStorage.getItem('mayuu-ui-unlocked')==='1'){ $('#lock').classList.add('hidden');$('#app').classList.remove('hidden') }
-function lock(){sessionStorage.removeItem('mayuu-ui-unlocked');$('#app').classList.add('hidden');$('#lock').classList.remove('hidden')}
+async function restoreSession(){if(!API_BASE)return;try{const r=await fetch(API_BASE+'/api/auth/me',{credentials:'include'});if(!r.ok)return;const d=await r.json();$('#lock').classList.add('hidden');$('#app').classList.remove('hidden');$('.welcome').textContent='Welcome back · '+d.user.role;$('#heading').textContent='Good to see you, '+d.user.fullName+'.'}catch(_){/* Fail closed: keep sign-in screen visible. */}}
+restoreSession();
+async function lock(){try{if(API_BASE){const token=await csrf();await fetch(API_BASE+'/api/auth/logout',{method:'POST',credentials:'include',headers:{'X-CSRF-Token':token}})}}catch(_){toast('Could not confirm server logout')}$('#app').classList.add('hidden');$('#lock').classList.remove('hidden');$('#lock').classList.remove('show-login');$('#email').value='';$('#pass').value=''}
 $('#lockbtn').onclick=lock;$('#locknow').onclick=lock;
 function page(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===p));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));$('#crumb').textContent=p.toUpperCase();$('#heading').textContent=({overview:'Good to see you, Mayur.',repositories:'Repository manager',deployments:'Deployment control',activity:'Activity log',settings:'Workspace settings'})[p]}
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>page(b.dataset.page));document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>page(b.dataset.goto));$('#browse').onclick=()=>page('repositories');
